@@ -1,0 +1,283 @@
+{
+	"info": {
+		"_postman_id": "26bba163-16fb-4669-aef1-c27929420044",
+		"name": "CardManager",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "15499187"
+	},
+	"item": [
+		{
+			"name": "Local",
+			"item": [
+				{
+					"name": "Client",
+					"item": [
+						{
+							"name": "Add Client",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"username\": \"john\",\r\n  \"password\": \"1234\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/api/client/new-client",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"client",
+										"new-client"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Token",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"let jsonData = pm.response.json();\r",
+											"pm.environment.set(\"token\", jsonData.token);\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"username\": \"john\",\r\n  \"password\": \"1234\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/api/client/login",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"client",
+										"login"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Card",
+					"item": [
+						{
+							"name": "Add Card",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"cardNumber\": \"0123456789101112\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/api/cards",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"cards"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Card By Last 4 Numbers",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "http://localhost:8080/api/cards?last4Numbers=1112",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"cards"
+									],
+									"query": [
+										{
+											"key": "last4Numbers",
+											"value": "1112"
+										}
+									]
+								},
+								"description": "Generated from cURL: curl -X GET \"http://localhost:8080/api/cards?last4Numbers=1112\" \\\r\n  -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huIiwiZXhwIjoxNzY0NjY5Mzk2LCJpc3MiOiJDYXJkTWFuYWdlciJ9.RX7NYE0T2smENddw2CN8u6ZEz402aT38lhjPBq81xsU\" \\\r\n  -H \"Content-Type: application/json\"\r\n"
+							},
+							"response": []
+						},
+						{
+							"name": "Add Cards by File",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"type": "file",
+											"src": "/C:/Users/vinic/Documents/Projetos/card-management-api/postman/insertCardsFile.txt"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8080/api/cards/batch",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"cards",
+										"batch"
+									]
+								},
+								"description": "Generated from cURL: curl -X POST \"http://localhost:8080/api/cards/batch\" \\\r\n  -H \"Authorization: Bearer <seu_token_aqui>\" \\\r\n  -H \"Content-Type: multipart/form-data\" \\\r\n  -F \"file=@cards.txt\"\r\n"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Log",
+					"item": [
+						{
+							"name": "Get Logs",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "http://localhost:8080/api/logs?client=john&date=2025-12-02&page=0&size=10&sort=createdAt,desc",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"api",
+										"logs"
+									],
+									"query": [
+										{
+											"key": "client",
+											"value": "john"
+										},
+										{
+											"key": "date",
+											"value": "2025-12-02"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sort",
+											"value": "createdAt,desc"
+										}
+									]
+								},
+								"description": "Generated from cURL: curl -X GET \"http://localhost:8080/api/logs?client=john&date=2025-12-02&page=0&size=10&sort=createdAt,desc\" \\\r\n  -H \"Authorization: Bearer <seu_token_aqui>\" \\\r\n  -H \"Content-Type: application/json\"\r\n"
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	]
+}
