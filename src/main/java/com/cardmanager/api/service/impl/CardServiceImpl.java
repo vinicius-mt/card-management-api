@@ -3,6 +3,7 @@ package com.cardmanager.api.service.impl;
 import com.cardmanager.api.controller.response.CardInsertResponse;
 import com.cardmanager.api.controller.response.CardResponse;
 import com.cardmanager.api.controller.response.CardsBatchResponse;
+import com.cardmanager.api.controller.response.CardsBatchResponse.CardError;
 import com.cardmanager.api.kafka.producer.CardProducer;
 import com.cardmanager.api.model.dto.CardDto;
 import com.cardmanager.api.model.entity.Client;
@@ -19,6 +20,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
 
 import static java.time.LocalDateTime.now;
 import static java.time.format.DateTimeFormatter.ofPattern;
@@ -55,11 +58,15 @@ public class CardServiceImpl implements ICardService {
     public CardsBatchResponse addCardsFromFile(MultipartFile file, Authentication authentication) {
         Client client = getClient(authentication);
 
-        log.info("Processing file upload for client {}", client.getUsername());
         String batchNumber = null;
+        List<String> addedCards = new ArrayList<>();
+        List<CardError> errors = new ArrayList<>();
+
+        log.info("Processing file upload for client {}", client.getUsername());
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
             log.debug("Reading file {}", file.getOriginalFilename());
             String line;
+
             int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
@@ -70,13 +77,22 @@ public class CardServiceImpl implements ICardService {
                     }
                     continue;
                 }
+
                 if (line.startsWith("LOTE")) continue;
                 if (line.startsWith("C")) {
                     String lineIdentifier = line.substring(0, 8).trim();
                     String cardNumberRaw = line.substring(8, Math.min(line.length(), 27)).trim();
+                    String last4Numbers = cardNumberRaw.substring(Math.max(0, cardNumberRaw.length() - 4));
+
+                    if (cardRepository.findByCardNumberLast4AndClient(last4Numbers, client).isPresent()) {
+                        errors.add(new CardError(last4Numbers, "Card already exists"));
+                        continue;
+                    }
+
                     if (!cardNumberRaw.isEmpty()) {
                         CardDto cardDto = new CardDto(lineIdentifier, batchNumber, cardNumberRaw, client.getUsername());
                         cardProducer.send(cardDto);
+                        addedCards.add(last4Numbers);
                     }
                 }
             }
@@ -84,7 +100,11 @@ public class CardServiceImpl implements ICardService {
             log.error("Failed to read file", e);
             throw new RuntimeException("Error reading file", e);
         }
-        return CardsBatchResponse.builder().batchNumber(batchNumber).build();
+        return CardsBatchResponse.builder()
+                .batchNumber(batchNumber)
+                .addedCards(addedCards)
+                .errors(errors)
+                .build();
     }
 
     private Client getClient(Authentication authentication) {
